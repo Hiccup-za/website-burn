@@ -565,6 +565,13 @@ nav {
   transform: translateY(0);
 }
 
+.modal-consent {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
 .modal-success {
   display: none;
   align-items: center;

@@ -1,7 +1,10 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { joinWaitlist, waitlistConsent, waitlistCount } from '@/lib/waitlist'
 
+// The count only shows from here up, so it never says "0 people".
+const SHOW_COUNT_FROM = 10
 
 interface Particle {
   x: number; y: number; vx: number; vy: number
@@ -99,10 +102,7 @@ export default function Home() {
   const [source, setSource] = useState('hero') // which button opened the modal
 
   useEffect(() => {
-    fetch('/api/waitlist/count')
-      .then(r => r.json())
-      .then(({ count: n }) => setCount(n ?? 0))
-      .catch(() => {})
+    waitlistCount().then(setCount)
   }, [])
 
   const openModal = useCallback((src: string) => { setSource(src); setModalOpen(true) }, [])
@@ -130,36 +130,21 @@ export default function Home() {
     setSubmitError('')
     setSubmitting(true)
     try {
-      const res = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, company, source }),
-      })
-      if (res.status === 429) {
-        setSubmitError('Too many attempts. Please wait a moment and try again.')
-        return
-      }
-      if (!res.ok) {
-        setSubmitError('Something went wrong. Please try again.')
+      const result = await joinWaitlist({ email, source, trap: company })
+      if (!result.ok) {
+        setSubmitError(result.message)
         return
       }
       setSubmitted(true)
       launchConfetti()
-      // Refresh count after signup
-      fetch('/api/waitlist/count')
-        .then(r => r.json())
-        .then(({ count: n }) => setCount(n ?? 0))
-        .catch(() => {})
-    } catch {
-      setSubmitError('Network error. Please check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  const countLabel = count === null
+  const countLabel = count === null || count < SHOW_COUNT_FROM
     ? null
-    : `${count.toLocaleString()} ${count === 1 ? 'person' : 'people'} on the waitlist`
+    : `${count.toLocaleString()} people on the waitlist`
 
   return (
     <>
@@ -309,7 +294,7 @@ export default function Home() {
               <li className="plan-feature"><Check /> Weekly limit tracking</li>
               <li className="plan-feature"><Check /> Native macOS notifications</li>
             </ul>
-            <button className="plan-btn" onClick={() => openModal('plan_free')}>Join the Waitlist</button>
+            <button className="plan-btn" onClick={() => openModal('plan-free')}>Join the Waitlist</button>
           </article>
 
           {/* Pro & Lifetime plans temporarily hidden — restore when they go live:
@@ -326,7 +311,7 @@ export default function Home() {
               <li className="plan-feature"><Check /> Usage history &amp; trends</li>
               <li className="plan-feature"><Check /> Metrics &amp; reports</li>
             </ul>
-            <button className="plan-btn primary" onClick={() => openModal('plan_pro')}>Join the Waitlist</button>
+            <button className="plan-btn primary" onClick={() => openModal('plan-pro')}>Join the Waitlist</button>
           </article>
 
           <article className="plan-card">
@@ -342,7 +327,7 @@ export default function Home() {
               <li className="plan-feature"><Check /> All future updates included</li>
             </ul>
             <p className="plan-note">Funds the Apple Developer license that keeps Burn signed &amp; running.</p>
-            <button className="plan-btn" onClick={() => openModal('plan_lifetime')}>Join the Waitlist</button>
+            <button className="plan-btn" onClick={() => openModal('plan-lifetime')}>Join the Waitlist</button>
           </article>
           */}
         </div>
@@ -420,13 +405,14 @@ export default function Home() {
               <button className="modal-submit" type="submit" disabled={submitting}>
                 {submitting ? 'Joining…' : 'Join the Waitlist'}
               </button>
+              <p className="modal-consent">{waitlistConsent}</p>
             </form>
           ) : (
             <div className="modal-success visible" role="status">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path fillRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25z" clipRule="evenodd" />
               </svg>
-              You&apos;re on the list
+              Almost there. Check your inbox to confirm.
             </div>
           )}
         </div>
