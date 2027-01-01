@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { trackEvent } from '@/lib/databuddy'
 
 
 interface Particle {
@@ -144,6 +145,7 @@ export default function Home() {
         return
       }
       setSubmitted(true)
+      trackEvent('waitlist_submit', { source })
       launchConfetti()
       // Refresh count after signup
       fetch('/api/waitlist/count')
@@ -188,7 +190,13 @@ export default function Home() {
 
         {/* CTA */}
         <div className="cta-wrap">
-          <button className="btn-download" onClick={() => openModal('hero')}>
+          <button
+            className="btn-download"
+            onClick={() => {
+              trackEvent('download_click', { location: 'hero' })
+              openModal('hero')
+            }}
+          >
             Join the Waitlist
           </button>
           <p className="cta-meta">
@@ -309,7 +317,15 @@ export default function Home() {
               <li className="plan-feature"><Check /> Weekly limit tracking</li>
               <li className="plan-feature"><Check /> Native macOS notifications</li>
             </ul>
-            <button className="plan-btn" onClick={() => openModal('plan_free')}>Join the Waitlist</button>
+            <button
+              className="plan-btn"
+              onClick={() => {
+                trackEvent('plan_click', { plan: 'Free' })
+                openModal('plan_free')
+              }}
+            >
+              Join the Waitlist
+            </button>
           </article>
 
           {/* Pro & Lifetime plans temporarily hidden — restore when they go live:
@@ -354,7 +370,13 @@ export default function Home() {
           <span className="section-eyebrow">Get started</span>
           <h2 className="cta-heading">Stop guessing.<br /><em>Start watching.</em></h2>
           <p className="cta-section-sub">Join the waitlist and be among the first to put Claude usage in your menu bar.</p>
-          <button className="btn-download" onClick={() => openModal('cta')}>
+          <button
+            className="btn-download"
+            onClick={() => {
+              trackEvent('download_click', { location: 'footer' })
+              openModal('cta')
+            }}
+          >
             Join the Waitlist
           </button>
         </div>
