@@ -385,12 +385,11 @@ export default function Home() {
           <button className="modal-close" onClick={closeModal} aria-label="Close">&times;</button>
 
           <h2 className="modal-heading" id="modal-heading">Join the waitlist</h2>
-          <p className="modal-subheading">Hello and thank you for your interest!</p>
 
           <div className="modal-body">
-            <p>Heya, I&apos;m <a href="https://x.com/chriszeuch" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>Chris</a> 👋</p>
+            <p>Hello, I&apos;m <a href="https://x.com/chriszeuch" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>Chris</a> 👋</p>
             <p>I built Burn so that I could check in on my Claude usage as I worked.</p>
-            <p>Now that I&apos;ve used it for a few weeks, I&apos;m gearing up for an early access release. Drop your email below and you&apos;ll be among the first to know when a download is available.</p>
+            <p>I&apos;m gearing up for an early access release. Drop your email below and you&apos;ll be among the first to know when a download is available.</p>
             <p>Thanks again for your interest!</p>
           </div>
 

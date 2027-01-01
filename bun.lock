@@ -14,7 +14,7 @@
     },
     "apps/web": {
       "name": "burn-web",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "dependencies": {
         "next": "^15",
         "react": "^19",
