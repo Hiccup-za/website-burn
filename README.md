@@ -9,9 +9,8 @@ Waitlist application for the Burn macOS menu bar app.
 - **Turborepo** — monorepo task orchestration
 - **Bun** — package manager and runtime
 - **Next.js 15** — web app
-- **Drizzle ORM** — database schema and migrations (Postgres)
-- **Better Auth** — authentication
-- **Upstash** — Redis rate limiting
+- **Waitlists** — signups go to a separate private service, so this site has no database and no secrets
+- **Databuddy** — analytics
 
 
 ## Apps
@@ -34,6 +33,4 @@ bun run dev
 | `bun run dev` | Start all apps in development mode |
 | `bun run build` | Build all apps |
 | `bun run start` | Start all apps in production mode |
-| `bun run test` | Run integration tests (from `apps/web/`) |
-| `bun run db:push` | Push schema changes to the database |
-| `bun run db:generate` | Regenerate auth schema |
+| `waitlist check burn` | Test a real signup, start to finish (from anywhere) |

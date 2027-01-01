@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { trackEvent } from '@/lib/databuddy'
+import { joinWaitlist, waitlistConsent, waitlistCount } from '@/lib/waitlist'
 
+// The count only shows from here up, so it never says "0 people".
+const SHOW_COUNT_FROM = 10
 
 interface Particle {
   x: number; y: number; vx: number; vy: number
@@ -100,10 +103,7 @@ export default function Home() {
   const [source, setSource] = useState('hero') // which button opened the modal
 
   useEffect(() => {
-    fetch('/api/waitlist/count')
-      .then(r => r.json())
-      .then(({ count: n }) => setCount(n ?? 0))
-      .catch(() => {})
+    waitlistCount().then(setCount)
   }, [])
 
   const openModal = useCallback((src: string) => { setSource(src); setModalOpen(true) }, [])
@@ -131,37 +131,22 @@ export default function Home() {
     setSubmitError('')
     setSubmitting(true)
     try {
-      const res = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, company, source }),
-      })
-      if (res.status === 429) {
-        setSubmitError('Too many attempts. Please wait a moment and try again.')
-        return
-      }
-      if (!res.ok) {
-        setSubmitError('Something went wrong. Please try again.')
+      const result = await joinWaitlist({ email, source, trap: company })
+      if (!result.ok) {
+        setSubmitError(result.message)
         return
       }
       setSubmitted(true)
       trackEvent('waitlist_submit', { source })
       launchConfetti()
-      // Refresh count after signup
-      fetch('/api/waitlist/count')
-        .then(r => r.json())
-        .then(({ count: n }) => setCount(n ?? 0))
-        .catch(() => {})
-    } catch {
-      setSubmitError('Network error. Please check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  const countLabel = count === null
+  const countLabel = count === null || count < SHOW_COUNT_FROM
     ? null
-    : `${count.toLocaleString()} ${count === 1 ? 'person' : 'people'} on the waitlist`
+    : `${count.toLocaleString()} people on the waitlist`
 
   return (
     <>
@@ -321,7 +306,7 @@ export default function Home() {
               className="plan-btn"
               onClick={() => {
                 trackEvent('plan_click', { plan: 'Free' })
-                openModal('plan_free')
+                openModal('plan-free')
               }}
             >
               Join the Waitlist
@@ -342,7 +327,7 @@ export default function Home() {
               <li className="plan-feature"><Check /> Usage history &amp; trends</li>
               <li className="plan-feature"><Check /> Metrics &amp; reports</li>
             </ul>
-            <button className="plan-btn primary" onClick={() => openModal('plan_pro')}>Join the Waitlist</button>
+            <button className="plan-btn primary" onClick={() => openModal('plan-pro')}>Join the Waitlist</button>
           </article>
 
           <article className="plan-card">
@@ -358,7 +343,7 @@ export default function Home() {
               <li className="plan-feature"><Check /> All future updates included</li>
             </ul>
             <p className="plan-note">Funds the Apple Developer license that keeps Burn signed &amp; running.</p>
-            <button className="plan-btn" onClick={() => openModal('plan_lifetime')}>Join the Waitlist</button>
+            <button className="plan-btn" onClick={() => openModal('plan-lifetime')}>Join the Waitlist</button>
           </article>
           */}
         </div>
@@ -442,6 +427,7 @@ export default function Home() {
               <button className="modal-submit" type="submit" disabled={submitting}>
                 {submitting ? 'Joining…' : 'Join the Waitlist'}
               </button>
+              <p className="modal-consent">{waitlistConsent}</p>
             </form>
           ) : (
             <div className="modal-success visible" role="status">
