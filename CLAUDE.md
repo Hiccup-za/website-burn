@@ -34,15 +34,15 @@ This is a Turborepo monorepo with one app: `apps/web` — a Next.js 15 / React 1
 
 `page.tsx` (client component) → `lib/waitlist.ts` → the signup app at `join.durableqa.xyz`.
 
-This site has no database, no API routes and no secrets. The signup app (repo `Hiccup-za/waitlists`) stores the person, sends the confirmation email, limits repeat tries and gives every valid signup the same answer.
+This site has no database, no API routes and no secrets. The signup app (repo `Hiccup-za/waitlists`) puts the person on the list, sends the thank-you email, limits repeat tries and gives every valid signup the same answer.
 
-- `lib/waitlist.ts` is written by `waitlist add burn --site <this folder>/apps/web`. Don't edit it: the next run replaces it. The key in it is public and only works from `burnusage.xyz`.
-- The buttons (`hero`, `plan-free`, `plan-pro`, `plan-lifetime`, `cta`), the consent line and the allowed domain are set in `waitlists/burn.ts` in that repo. An unknown button is saved as `hero`.
-- The count shows confirmed people, can be an hour old, and is hidden below `SHOW_COUNT_FROM` in `page.tsx`.
+- `lib/waitlist.ts` is copied from Burn's settings page in the waitlists dashboard. Don't edit it: copy it again instead. The key in it is public and only works from `burnusage.xyz`, so the form says it isn't open on localhost and on previews.
+- The buttons (`hero`, `plan-free`, `plan-pro`, `plan-lifetime`, `cta`), the consent line and the allowed domain are set on that same settings page. An unknown button is saved as `hero`.
+- The count shows everyone on the list, can be an hour old, and is hidden below `SHOW_COUNT_FROM` in `page.tsx`.
 
 ### Key libraries
 
-- **Databuddy** (`app/databuddy-widget.tsx`) — analytics widget mounted after `{children}` in the root layout; isolated in a `'use client'` wrapper so the layout stays a server component.
+- **Databuddy** — cookieless analytics via the `databuddy.js` script in the root layout (`next/script`); custom events through `lib/databuddy.ts` and `window.databuddy.track`.
 
 ### Styling
 

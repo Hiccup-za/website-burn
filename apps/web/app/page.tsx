@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { trackEvent } from '@/lib/databuddy'
 import { joinWaitlist, waitlistConsent, waitlistCount } from '@/lib/waitlist'
 
 // The count only shows from here up, so it never says "0 people".
@@ -136,6 +137,7 @@ export default function Home() {
         return
       }
       setSubmitted(true)
+      trackEvent('waitlist_submit', { source })
       launchConfetti()
     } finally {
       setSubmitting(false)
@@ -173,7 +175,13 @@ export default function Home() {
 
         {/* CTA */}
         <div className="cta-wrap">
-          <button className="btn-download" onClick={() => openModal('hero')}>
+          <button
+            className="btn-download"
+            onClick={() => {
+              trackEvent('download_click', { location: 'hero' })
+              openModal('hero')
+            }}
+          >
             Join the Waitlist
           </button>
           <p className="cta-meta">
@@ -294,7 +302,15 @@ export default function Home() {
               <li className="plan-feature"><Check /> Weekly limit tracking</li>
               <li className="plan-feature"><Check /> Native macOS notifications</li>
             </ul>
-            <button className="plan-btn" onClick={() => openModal('plan-free')}>Join the Waitlist</button>
+            <button
+              className="plan-btn"
+              onClick={() => {
+                trackEvent('plan_click', { plan: 'Free' })
+                openModal('plan-free')
+              }}
+            >
+              Join the Waitlist
+            </button>
           </article>
 
           {/* Pro & Lifetime plans temporarily hidden — restore when they go live:
@@ -339,7 +355,13 @@ export default function Home() {
           <span className="section-eyebrow">Get started</span>
           <h2 className="cta-heading">Stop guessing.<br /><em>Start watching.</em></h2>
           <p className="cta-section-sub">Join the waitlist and be among the first to put Claude usage in your menu bar.</p>
-          <button className="btn-download" onClick={() => openModal('cta')}>
+          <button
+            className="btn-download"
+            onClick={() => {
+              trackEvent('download_click', { location: 'footer' })
+              openModal('cta')
+            }}
+          >
             Join the Waitlist
           </button>
         </div>
@@ -412,7 +434,7 @@ export default function Home() {
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path fillRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25z" clipRule="evenodd" />
               </svg>
-              Almost there. Check your inbox to confirm.
+              You&apos;re on the list
             </div>
           )}
         </div>

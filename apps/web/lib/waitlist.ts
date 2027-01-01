@@ -1,8 +1,8 @@
-// Copied here by `waitlist add`. Don't edit it: the next run replaces it.
+// From this waitlist's settings page. Don't edit it: copy it again instead.
 // Nothing in this file is secret. The key only works from this site's domain.
 
 const ENDPOINT = "https://join.durableqa.xyz"
-const KEY = "wl_burn_not_set_up_yet"
+const KEY = "wl_burn_e7e2237fe1e95f42363399fc"
 
 /** Show this next to the button. It is saved with each signup. */
 export const waitlistConsent = "Email me when Burn is ready to download, and about Burn updates."
@@ -24,8 +24,8 @@ const messages = {
 }
 
 /**
- * Sends one signup. Everyone valid gets the same answer, so tell them to check
- * their inbox.
+ * Sends one signup, and that puts them on the list. There is nothing to confirm.
+ * Someone already on it gets the same answer.
  *
  * `trap` is the value of a hidden text field that people never see and bots
  * fill in.
@@ -65,7 +65,7 @@ export async function joinWaitlist(input: {
   }
 }
 
-/** How many people confirmed, or null when this list keeps that private. */
+/** How many people are on the list, or null when this list keeps that private. */
 export async function waitlistCount(): Promise<number | null> {
   try {
     const response = await fetch(`${ENDPOINT}/v1/count?key=${KEY}`)

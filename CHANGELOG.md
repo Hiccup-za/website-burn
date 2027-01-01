@@ -4,12 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] — 2026-12-30
+## [1.2.0] - 2027-01-01
 
 ### Changed
-- Signups now go to the shared waitlist service, which emails each person a link to confirm their spot.
+- Signups now go to the shared waitlist service, which puts each person on the list right away and sends the thank-you email.
 - The form says what people are signing up for.
-- The waitlist count shows confirmed people only, and is hidden until there are 10.
+- The waitlist count comes from the same service, and is hidden until there are 10 people.
 
 ### Removed
 - The site's own sign-up code, database connection and rate limiter. It no longer needs any environment variables.
